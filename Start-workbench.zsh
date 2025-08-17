@@ -10,18 +10,17 @@ ROOT="$HOME"
 # Commands
 NEWS_CMD="newsboat"
 TASK_CMD="task +PENDING due.before:eow list"
-MUSIC_CMD="kew all"
+NAVI_CMD="navi --cheatsh nvim"          # replaces kew
 BTOP_CMD="btop"
 FILE_CMD="yazi"
-CLOCK_CMD="peaclock"
+WEATHER_CMD="watch -n 1800 curl wttr.in?format=3"  # refresh every 30 mins
 
 # --- Guard ---
-# If dashboard already exists → skip, just exit.
 if tmux has-session -t "$SESSION" 2>/dev/null; then
   exit 0
 fi
 
-# --- Otherwise build it ---
+# --- Create session ---
 tmux new-session -d -s "$SESSION" -n "$WIN" -c "$ROOT"
 tmux setw -t "$SESSION":0 automatic-rename off
 
@@ -40,12 +39,11 @@ RB_RIGHT=$(tmux split-window -h -t "$R_BOTTOM" -c "$ROOT" -p 50 -P -F '#{pane_id
 # Launch apps in panes
 tmux send-keys -t "$LEFT"      "$NEWS_CMD" C-m
 tmux send-keys -t "$L_MIDDLE"  "$TASK_CMD" C-m
-tmux send-keys -t "$L_BOTTOM"  "$MUSIC_CMD" C-m
+tmux send-keys -t "$L_BOTTOM"  "$NAVI_CMD" C-m      # Navi instead of Kew
 
 tmux send-keys -t "$RIGHT"     "$BTOP_CMD" C-m
 tmux send-keys -t "$R_BOTTOM"  "$FILE_CMD" C-m
-tmux send-keys -t "$RB_RIGHT"  "$CLOCK_CMD" C-m
+tmux send-keys -t "$RB_RIGHT"  "$WEATHER_CMD" C-m   # Weather w/ auto-refresh every 30 mins
 
-# Done — leave session running quietly in background,
-# user continues into a normal terminal.
+# Done — leave session running in background
 exit 0
